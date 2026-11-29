@@ -1,0 +1,29 @@
+# Nom affiché dans l'onglet Actions
+name: CI
+
+# Quand le workflow se lance
+on:
+  push:                    # à chaque push...
+    branches: [ main ]     # ...sur la branche main
+  pull_request:            # à chaque pull request...
+    branches: [ main ]     # ...qui vise main
+
+# Le travail à faire
+jobs:
+  build:                   # nom du job, libre
+    runs-on: ubuntu-latest # machine Linux neuve fournie par GitHub, vide à chaque run
+
+    steps:                 # étapes exécutées dans l'ordre, sur cette machine
+      # 1. Copier le code du repo sur la machine (elle est vide au départ)
+      - uses: actions/checkout@v6
+
+      # 2. Installer le SDK .NET 10 (le .x = dernier correctif)
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      # 3. Télécharger les packages NuGet (Npgsql...)
+      - run: dotnet restore
+
+      # 4. Compiler en Release, sans refaire le restore
+      - run: dotnet build --no-restore -c Release
