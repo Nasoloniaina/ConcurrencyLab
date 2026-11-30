@@ -27,3 +27,29 @@ jobs:
 
       # 4. Compiler en Release, sans refaire le restore
       - run: dotnet build --no-restore -c Release
+
+  image:
+    needs: build                         # attend que le job build soit vert
+    if: github.event_name == 'push'      # seulement sur un push, pas sur une PR
+    runs-on: ubuntu-latest
+
+    permissions:                         # droits donnés au GITHUB_TOKEN
+      contents: read                     # lire le code
+      packages: write                    # publier une image sur ghcr.io
+
+    steps:
+      # 1. Récupérer le code (nouvelle machine, vide elle aussi)
+      - uses: actions/checkout@v6
+
+      # 2. Se connecter à ghcr.io avec le jeton automatique
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}            # ton compte GitHub
+          password: ${{ secrets.GITHUB_TOKEN }}    # jeton temporaire du run
+
+      # 3. Construire l'image, avec deux étiquettes
+      - run: docker build -t ghcr.io/nasoloniaina/concurrencylab:${{ github.sha }} -t ghcr.io/nasoloniaina/concurrencylab:latest .
+
+      # 4. Envoyer l'image et ses deux étiquettes
+      - run: docker push --all-tags ghcr.io/nasoloniaina/concurrencylab
