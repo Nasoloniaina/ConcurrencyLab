@@ -26,5 +26,7 @@ COPY --from=build /app .
 # document le port 8080, ce qui veut dire que dans les metadata de l'image, et le container executé, on affiche 8080. ca n'ouvre rien comme port
 EXPOSE 8080
 
+USER $APP_UID
+
 # dit a docker, quand cree un container et qu'on lance, execute cette commande : comme docker run
 ENTRYPOINT ["dotnet", "ConcurrencyLab.dll"]
